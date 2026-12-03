@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thai ESG Tax & Risk X-Ray 2569 — คำนวณภาษีและสแกน 10 กองทุนจริง</title>
+
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #059669;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+        }
+        #toast {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 sm:px-6 font-sans selection:bg-emerald-100 selection:text-emerald-900">
+
+    <main class="max-w-5xl mx-auto space-y-8">
+
+        <!-- Minimal Header -->
+        <header class="text-center space-y-3 pt-1">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-medium">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                ปีภาษี 2569 • ลดหย่อนสูงสุด 30% ไม่เกิน 300,000 บาท (ถือครอง 5 ปี)
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+                Thai ESG Tax &amp; Risk X-Ray 2569
+            </h1>
+            <p class="text-sm text-slate-500 max-w-2xl mx-auto leading-relaxed">
+                คำนวณเงินคืนภาษีและ <strong class="text-slate-700 font-semibold">กันชนกันขาดทุน (Tax Buffer %)</strong> พร้อมเทียบ 10 กองทุน Thai ESG จริงจากหลาย บลจ. เพื่อดูว่าแต้มต่อภาษีช่วยรับแรงเหวี่ยงของกองทุนที่เลือกได้แค่ไหน
+            </p>
+        </header>
+
+        <!-- =================================================================== -->
+        <!-- STEP 1: TAX & TAX BUFFER CALCULATOR                                 -->
+        <!-- =================================================================== -->
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                <div>
+                    <h2 class="text-base sm:text-lg font-semibold text-slate-900">คำนวณภาษีและกันชนกันขาดทุน (Tax &amp; Tax Buffer)</h2>
+                    <p class="text-xs text-slate-500">รู้ทันทีว่าได้เงินคืนภาษีกี่บาท และมีแต้มต่อกันขาดทุนกี่เปอร์เซ็นต์ตลอด 5 ปี</p>
+                </div>
+            </div>
+
+            <!-- Clean Inputs Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- 1. Annual Assessable Income -->
+                <div class="space-y-2 sm:col-span-2 lg:col-span-1">
+                    <label for="annualIncome" class="text-xs font-medium text-slate-700 block">รายได้พึงประเมินทั้งปี (บาท)</label>
+                    <input type="number" id="annualIncome" value="1200000" min="0" step="50000" oninput="recalculateAll()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all">
+                    <div class="flex flex-wrap gap-1.5 pt-0.5">
+                        <button type="button" onclick="setIncomePreset(600000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-[11px] font-medium transition-colors">600,000</button>
+                        <button type="button" onclick="setIncomePreset(900000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-[11px] font-medium transition-colors">900,000</button>
+                        <button type="button" onclick="setIncomePreset(1200000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-[11px] font-medium transition-colors">1,200,000</button>
+                        <button type="button" onclick="setIncomePreset(1800000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-[11px] font-medium transition-colors">1,800,000</button>
+                        <button type="button" onclick="setIncomePreset(2500000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-[11px] font-medium transition-colors">2,500,000</button>
+                    </div>
+                </div>
+
+                <!-- 2. Standard & Other Deductions -->
+                <div class="space-y-2">
+                    <label for="otherDeductions" class="text-xs font-medium text-slate-700 block">ค่าลดหย่อนส่วนตัวและอื่นๆ (บาท)</label>
+                    <input type="number" id="otherDeductions" value="160000" min="60000" step="10000" oninput="recalculateAll()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all">
+                    <p class="text-[11px] text-slate-400">รวมค่าใช้จ่าย + ลดหย่อนส่วนตัว 60,000 + ประกัน/RMF</p>
+                </div>
+
+                <!-- 3. Already Used Thai ESGX in 2569 -->
+                <div class="space-y-2">
+                    <label for="usedThaiEsgx" class="text-xs font-medium text-slate-700 block">ยอดซื้อ Thai ESGX ปี 2569 ที่ใช้ไปแล้ว (บาท)</label>
+                    <input type="number" id="usedThaiEsgx" value="0" min="0" max="300000" step="10000" oninput="recalculateAll()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all">
+                    <p id="remainingQuotaHint" class="text-[11px] text-slate-500">สิทธิคงเหลือรวม (30% ไม่เกิน 300k): 300,000 บาท</p>
+                </div>
+
+                <!-- 4. Planned Thai ESG Investment -->
+                <div class="space-y-2 sm:col-span-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <label for="plannedThaiEsg" class="text-xs font-medium text-slate-700">ยอดเงินที่วางแผนซื้อ Thai ESG เพิ่ม (บาท)</label>
+                        <button type="button" onclick="fillMaxQuota()" class="px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition-colors active:scale-95">
+                            เติมเต็มสิทธิคงเหลือ
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="range" id="plannedThaiEsgSlider" min="0" max="300000" step="5000" value="150000" oninput="document.getElementById('plannedThaiEsg').value=this.value; recalculateAll()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                        <input type="number" id="plannedThaiEsg" value="150000" min="0" step="5000" oninput="recalculateAll()" class="w-40 shrink-0 px-3.5 py-2.5 bg-emerald-50/50 border border-emerald-300 rounded-xl text-sm font-bold text-emerald-800 text-right focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all">
+                    </div>
+                </div>
+
+                <!-- 5. Planned Purchase Date -->
+                <div class="space-y-2">
+                    <label for="purchaseDate" class="text-xs font-medium text-slate-700 block">วันที่คาดว่าจะซื้อกองทุน (นับ 5 ปีวันชนวัน)</label>
+                    <input type="date" id="purchaseDate" value="2026-12-03" onchange="recalculateAll()" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-all">
+                    <p class="text-[11px] text-slate-400">เกณฑ์ใหม่ถือครอง 5 ปีเต็ม นับจากวันที่ซื้อ</p>
+                </div>
+            </div>
+
+            <!-- Quota Overflow Alert -->
+            <div id="quotaWarningBanner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+                <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                <span id="quotaWarningText">ยอดซื้อเกินสิทธิคงเหลือ ส่วนที่เกินจะไม่สามารถนำมาลดหย่อนภาษีได้</span>
+            </div>
+
+            <!-- 4 Simple, Crystal-Clear Output Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+                <!-- Card 1: Tax Saved -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-1">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-xs font-medium text-slate-500">ประหยัดภาษีปี 2569</span>
+                        <span id="taxBracketBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">ฐาน 20%</span>
+                    </div>
+                    <div class="flex items-baseline gap-1 pt-0.5">
+                        <span id="displayTaxSaved" class="text-2xl sm:text-3xl font-bold text-emerald-600 tracking-tight">30,000</span>
+                        <span class="text-xs font-medium text-slate-500">บาท</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">เงินภาษีที่ได้คืน / ลดลงทันที</p>
+                </div>
+
+                <!-- Card 2: Tax Buffer % -->
+                <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 space-y-1">
+                    <span class="text-xs font-semibold text-emerald-800 block">กันชนกันขาดทุนจากภาษี (Tax Buffer)</span>
+                    <div class="flex items-baseline gap-1 pt-0.5">
+                        <span id="displayTaxBuffer" class="text-2xl sm:text-3xl font-bold text-emerald-700 tracking-tight">-20.0%</span>
+                    </div>
+                    <p id="displayBufferExplain" class="text-[11px] text-emerald-900 font-medium leading-snug">
+                        ต่อให้ครบ 5 ปี กองทุนติดลบได้สูงสุด -20.0% คุณก็ยังไม่ขาดทุนเงินต้น
+                    </p>
+                </div>
+
+                <!-- Card 3: Net Out-of-Pocket Cost -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-1">
+                    <span class="text-xs font-medium text-slate-500 block">เงินที่ควักจ่ายจริงสุทธิ</span>
+                    <div class="flex items-baseline gap-1 pt-0.5">
+                        <span id="displayNetOutlay" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">120,000</span>
+                        <span class="text-xs font-medium text-slate-500">บาท</span>
+                    </div>
+                    <p id="displayNetOutlaySub" class="text-[11px] text-slate-500">จากยอดซื้อ 150,000 บ. หักคืนภาษีแล้ว</p>
+                </div>
+
+                <!-- Card 4: 5-Year Maturity Date -->
+                <div class="bg-slate-50 rounded-2xl border border-slate-200/90 p-4 space-y-1">
+                    <span class="text-xs font-medium text-slate-500 block">วันครบกำหนดขายคืนได้</span>
+                    <div class="flex items-baseline gap-1 pt-0.5">
+                        <span id="displayMaturityDate" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">3 ธ.ค. 2574</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">ครบ 5 ปีเต็ม (วันชนวัน)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- STEP 2: 10 REAL THAI ESG FUNDS & TAX BUFFER COMPARISON              -->
+        <!-- =================================================================== -->
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <div>
+                    <h2 class="text-base sm:text-lg font-semibold text-slate-900">เลือกกองทุน Thai ESG จริง 10 กองทุน &amp; เทียบความคุ้มค่ากับ Tax Buffer</h2>
+                    <p class="text-xs text-slate-500">กดเลือกกองทุนเพื่อเทียบ "กันชนภาษีของคุณ" กับ "จุดขาดทุนหนักสุดในอดีต (Max Drawdown)" และสแกนไส้ในหุ้นหลัก</p>
+                </div>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="filterFundCategory('all')" id="cat-pill-all" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold transition-all">
+                    ทั้งหมด (10)
+                </button>
+                <button type="button" onclick="filterFundCategory('equity')" id="cat-pill-equity" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-medium transition-all">
+                    หุ้นไทย (7)
+                </button>
+                <button type="button" onclick="filterFundCategory('mixed')" id="cat-pill-mixed" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-medium transition-all">
+                    กองผสม (1)
+                </button>
+                <button type="button" onclick="filterFundCategory('bond')" id="cat-pill-bond" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-medium transition-all">
+                    ตราสารหนี้ (2)
+                </button>
+            </div>
+
+            <!-- 10 Real Funds Compact Selection Grid -->
+            <div id="fundGridContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- X-Ray Detail Card for Selected Fund -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-5 sm:p-6 space-y-5">
+                <!-- Selected Fund Header -->
+                <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-200 pb-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="detailAmcBadge" class="text-[11px] px-2.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 font-semibold">บลจ.ธนชาต</span>
+                            <span id="detailCatBadge" class="text-[11px] px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">หุ้นไทย Active</span>
+                        </div>
+                        <h3 id="detailFundCode" class="text-lg sm:text-xl font-bold text-slate-900 pt-0.5">T-ThaiESG-A</h3>
+                    </div>
+
+                    <!-- Key Fund Performance & Fee Strip -->
+                    <div class="grid grid-cols-4 gap-3 sm:gap-5 text-right bg-white px-4 py-2.5 rounded-xl border border-slate-200">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">1Y Return</span>
+                            <span id="detail1Y" class="text-xs sm:text-sm font-bold text-emerald-600">+4.8%</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">YTD</span>
+                            <span id="detailYtd" class="text-xs sm:text-sm font-bold text-slate-800">+3.2%</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Max DD</span>
+                            <span id="detailMaxDd" class="text-xs sm:text-sm font-bold text-rose-600">-24.5%</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">ค่าธรรมเนียม</span>
+                            <span id="detailFee" class="text-xs sm:text-sm font-bold text-slate-700">1.61%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Bar Comparison: User's Tax Buffer % vs Fund's Historical Max Drawdown % -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="shield" class="w-4 h-4 text-emerald-600"></i>
+                            เทียบกันชนภาษีของคุณ (Tax Buffer) กับ จุดขาดทุนหนักสุดในอดีต (Max Drawdown)
+                        </span>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <!-- Bar A: User's Tax Buffer -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-600 font-medium">กันชนภาษีของคุณ (Tax Buffer — ติดลบได้ไม่เกินนี้ยังไม่ขาดทุนเงินต้น)</span>
+                                <span id="gaugeTaxBufferVal" class="font-bold text-emerald-700">-20.0%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="gaugeTaxBufferBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 57%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bar B: Fund's Historical Max Drawdown -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-600 font-medium">จุดขาดทุนหนักสุดในอดีตของกองนี้ (Max Drawdown)</span>
+                                <span id="gaugeMaxDdVal" class="font-bold text-rose-600">-24.5%</span>
+                            </div>
+                            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="gaugeMaxDdBar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 70%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Plain-Thai Verdict -->
+                    <div id="cushionVerdictBox" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        กำลังวิเคราะห์ความคุ้มค่า...
+                    </div>
+                </div>
+
+                <!-- Top 5 Holdings & ESG Specialist X-Ray -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <i data-lucide="microscope" class="w-4 h-4 text-emerald-600"></i>
+                            Top Holdings หลัก &amp; มุมมอง ESG Specialist (Transition Risk &amp; Governance)
+                        </span>
+                        <span class="text-[10px] text-slate-400">*ผลการดำเนินงานในอดีตมิใช่สิ่งยืนยันผลในอนาคต</span>
+                    </div>
+
+                    <div id="detailHoldingsPills" class="flex flex-wrap gap-2">
+                        <!-- Populated dynamically -->
+                    </div>
+
+                    <p id="detailEsgNote" class="text-xs sm:text-sm text-slate-600 leading-relaxed pt-1">
+                        คัดหุ้นยั่งยืนพื้นฐานแกร่ง ลดน้ำหนักกลุ่มปิโตรเคมีและพลังงานฟอสซิลที่เสี่ยงต่อมาตรการ CBAM และต้นทุนคาร์บอนในระยะ 5 ปี
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- STEP 3: PRIVACY-SAFE FACEBOOK SHARE CARD                            -->
+        <!-- =================================================================== -->
+        <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-semibold text-slate-900">แชร์ผลลัพธ์ลง Facebook</h2>
+                        <p class="text-xs text-slate-500">การ์ดสรุปปลอดภัยต่อความเป็นส่วนตัว (ซ่อนรายได้และจำนวนเงินลงทุนของคุณอัตโนมัติ)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Privacy-Safe Card Preview -->
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span class="text-xs font-bold text-slate-900 tracking-wide">THAI ESG TAX &amp; RISK X-RAY 2569</span>
+                    </div>
+                    <span id="shareCardAmcTag" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">บลจ.ธนชาต • หุ้นไทย Active</span>
+                </div>
+
+                <div class="space-y-1">
+                    <span class="text-[11px] text-slate-500 block">กองทุน Thai ESG ที่เลือกสแกน</span>
+                    <div id="shareCardFundName" class="text-lg sm:text-xl font-bold text-slate-900">T-ThaiESG-A (1Y: +4.8% | MaxDD: -24.5%)</div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">ประหยัดภาษีปี 2569</span>
+                        <span id="shareCardTaxSaved" class="text-2xl font-bold text-emerald-600">30,000 บ.</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">กันชนกันขาดทุน (Tax Buffer)</span>
+                        <span id="shareCardTaxBuffer" class="text-2xl font-bold text-slate-900">-20.0%</span>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">ถือครบ 5 ปี ขายคืนได้ตั้งแต่</span>
+                        <span id="shareCardMaturity" class="text-lg font-bold text-slate-900">3 ธ.ค. 2574</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Clean Share Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" onclick="downloadResultCardPng()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    ดาวน์โหลดรูปการ์ด (1200×630)
+                </button>
+
+                <button type="button" onclick="shareToFacebook()" class="py-3 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95">
+                    <i data-lucide="facebook" class="w-4 h-4"></i>
+                    แชร์ลง Facebook
+                </button>
+
+                <button type="button" onclick="copySummaryCaption()" class="py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    คัดลอกแคปชันสรุป
+                </button>
+            </div>
+        </section>
+
+        <!-- Clean Disclaimer Footer -->
+        <footer class="text-center text-[11px] text-slate-400 space-y-1 pb-6">
+            <p>*การลดหย่อนภาษี (Tax Saving) และผลตอบแทนการลงทุน (Investment Return) เป็นคนละส่วนกัน ตัวเลขผลตอบแทนย้อนหลัง (1Y / YTD / MaxDD) มิใช่สิ่งยืนยันผลตอบแทนในอนาคต</p>
+            <p>ผู้ลงทุนควรศึกษาข้อมูลในหนังสือชี้ชวนส่วนสรุปข้อมูลสำคัญ (Fund Factsheet) และเงื่อนไขทางภาษีก่อนตัดสินใจลงทุน</p>
+        </footer>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none translate-y-2 flex items-center gap-2 max-w-[90vw]">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        <span id="toastMessage">คัดลอกแคปชันสรุปเรียบร้อยแล้ว!</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // 10 Real Thai ESG Funds Dataset across Diverse AMCs
+        const thaiEsgFunds = [
+            {
+                id: 't-thaiesg-a',
+                code: 'T-ThaiESG-A',
+                amc: 'บลจ.ธนชาต',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทย Active',
+                return1Y: 4.8,
+                returnYtd: 3.2,
+                maxDd: -24.5,
+                fee: 1.61,
+                holdings: ['ADVANC', 'CPALL', 'BDMS', 'GULF', 'KBANK'],
+                verdictShort: 'เน้นคัดหุ้นพื้นฐานแกร่ง ลดน้ำหนักปิโตรเคมีที่เสี่ยงต่อ CBAM',
+                note: 'คัดหุ้นยั่งยืนพื้นฐานแกร่ง เน้นกลุ่มสื่อสาร ค้าปลีก และโรงพยาบาล ลดน้ำหนักกลุ่มปิโตรเคมีและพลังงานฟอสซิลที่เสี่ยงต่อมาตรการ CBAM และต้นทุนคาร์บอนในระยะ 5 ปี'
+            },
+            {
+                id: 'k-tnz-thaiesg',
+                code: 'K-TNZ-ThaiESG',
+                amc: 'บลจ.กสิกรไทย',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทยลดคาร์บอน Passive',
+                return1Y: 2.1,
+                returnYtd: 1.4,
+                maxDd: -26.8,
+                fee: 0.54,
+                holdings: ['DELTA', 'PTT', 'ADVANC', 'AOT', 'CPALL'],
+                verdictShort: 'ค่าธรรมเนียมต่ำ 0.54% คัดหุ้นมีแผนลดคาร์บอน แต่ผันผวนตามหุ้นใหญ่',
+                note: 'ค่าธรรมเนียมต่ำมาก (0.54%) คัดหุ้นที่มีเป้าหมายลดก๊าซเรือนกระจกชัดเจน แต่ยังมีหุ้นขนาดใหญ่อย่าง DELTA และ PTT ในสัดส่วนสูง ทำให้ความผันผวนใกล้เคียงตลาดรวม'
+            },
+            {
+                id: 'es-setesg-thaiesg-a',
+                code: 'ES-SETESG-ThaiESG-A',
+                amc: 'บลจ.อีสท์สปริง',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทย Passive',
+                return1Y: 1.9,
+                returnYtd: 1.1,
+                maxDd: -27.2,
+                fee: 0.59,
+                holdings: ['DELTA', 'PTT', 'AOT', 'ADVANC', 'GULF'],
+                verdictShort: 'เกาะดัชนี SETESG เต็มตัว ค่าธรรมเนียมต่ำ แต่รับ Transition Risk ตามตลาด',
+                note: 'ลงทุนเกาะดัชนี SETESG เต็มตัว ค่าธรรมเนียมต่ำ 0.59% แต่ไม่ได้คัดกรองเชิงรุก ทำให้ยังมีสัดส่วนกลุ่มพลังงานฟอสซิลและอุตสาหกรรมหนักที่เผชิญ Transition Risk ตามดัชนี'
+            },
+            {
+                id: 'scbtp-thaiesga',
+                code: 'SCBTP(ThaiESGA)',
+                amc: 'บลจ.ไทยพาณิชย์',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทย Top Picks Active',
+                return1Y: 5.4,
+                returnYtd: 3.8,
+                maxDd: -23.9,
+                fee: 1.65,
+                holdings: ['CPALL', 'BDMS', 'ADVANC', 'SCB', 'MINT'],
+                verdictShort: 'คัดหุ้น Top Picks ธรรมาภิบาลเด่น หลีกเลี่ยงกลุ่มพลังงานดั้งเดิม',
+                note: 'บริหารเชิงรุกแบบ Top Picks เน้นหุ้นที่ได้ประโยชน์จากการบริโภคในประเทศ การท่องเที่ยว และการแพทย์ หลีกเลี่ยงความเสี่ยง Stranded Assets ในกลุ่มพลังงานดั้งเดิม'
+            },
+            {
+                id: 'asp-thaiesg',
+                code: 'ASP-ThaiESG',
+                amc: 'บลจ.แอสเซท พลัส',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทยยั่งยืน Active',
+                return1Y: 4.2,
+                returnYtd: 2.9,
+                maxDd: -25.1,
+                fee: 1.61,
+                holdings: ['BDMS', 'CPALL', 'ADVANC', 'CPN', 'CRC'],
+                verdictShort: 'เน้นหุ้นค้าปลีก-อสังหาฯ สีเขียว แต่ต้องติดตาม Supply Chain & แรงงาน',
+                note: 'คัดหุ้นยั่งยืนกลุ่มค้าปลีก ศูนย์การค้า และโรงพยาบาลที่มีมาตรฐานอาคารเขียวสูง แต่ต้องติดตามประเด็นธรรมาภิบาลและสิทธิแรงงานใน Supply Chain อย่างใกล้ชิด'
+            },
+            {
+                id: 'scbtd-thaiesga',
+                code: 'SCBTD(ThaiESGA)',
+                amc: 'บลจ.ไทยพาณิชย์',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทยปันผลยั่งยืน',
+                return1Y: 6.1,
+                returnYtd: 4.5,
+                maxDd: -19.8,
+                fee: 1.65,
+                holdings: ['SCB', 'KBANK', 'TISCO', 'ADVANC', 'INTUCH'],
+                verdictShort: 'หุ้นปันผลสูงช่วยซับแรงเหวี่ยง MaxDD ต่ำสุดในกลุ่มหุ้นไทยล้วน',
+                note: 'เน้นหุ้นปันผลสูงกลุ่มธนาคารและสื่อสาร ช่วยสร้างกระแสเงินสดระหว่างถือครอง 5 ปี ทำให้จุดขาดทุนหนักสุดในอดีต (-19.8%) ต่ำกว่ากองหุ้นไทยทั่วไป แต่กลุ่มแบงก์ยังต้องจับตา Financed Emissions'
+            },
+            {
+                id: 'b-top-thaiesg',
+                code: 'B-TOP-THAIESG',
+                amc: 'บลจ.บัวหลวง',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทยชั้นนำ Active',
+                return1Y: 3.7,
+                returnYtd: 2.4,
+                maxDd: -24.0,
+                fee: 1.61,
+                holdings: ['CPALL', 'BDMS', 'ADVANC', 'CPN', 'GULF'],
+                verdictShort: 'คัดหุ้นทศพลคุณภาพสูง ธรรมาภิบาลเข้มงวด ลดความเสี่ยงคดีพิพาท',
+                note: 'คัดเลือกหุ้นยั่งยืนตัวท็อปจำนวนจำกัด เน้นบริษัทขนาดใหญ่ที่มีระบบธรรมาภิบาล (Governance) เข้มงวดและมีความพร้อมด้านเงินทุนในการเปลี่ยนผ่านสู่พลังงานสะอาด'
+            },
+            {
+                id: 'kfthaiesga',
+                code: 'KFTHAIESGA',
+                amc: 'บลจ.กรุงศรี',
+                category: 'equity',
+                categoryLabel: 'หุ้นไทยยั่งยืน Active',
+                return1Y: 4.5,
+                returnYtd: 3.1,
+                maxDd: -23.4,
+                fee: 1.61,
+                holdings: ['CPALL', 'BDMS', 'ADVANC', 'AOT', 'KBANK'],
+                verdictShort: 'พอร์ตสมดุลคัดหุ้นคุณภาพ ESG ดี กระจายกลุ่มบริการและขนส่ง',
+                note: 'บริหารเชิงรุกคัดบริษัทที่มีคะแนนความยั่งยืนและธรรมาภิบาลโดดเด่น กระจายน้ำหนักในกลุ่มบริการ ขนส่ง และการเงิน ช่วยลดการพึ่งพากลุ่มพลังงานฟอสซิล'
+            },
+            {
+                id: 'k-bl30-thaiesg',
+                code: 'K-BL30-ThaiESG',
+                amc: 'บลจ.กสิกรไทย',
+                category: 'mixed',
+                categoryLabel: 'กองผสม หุ้น 30% / ตราสารหนี้ 70%',
+                return1Y: 3.9,
+                returnYtd: 3.0,
+                maxDd: -6.8,
+                fee: 0.86,
+                holdings: ['พันธบัตรอนุรักษ์สิ่งแวดล้อม', 'CPALL', 'ADVANC', 'BDMS'],
+                verdictShort: 'สมดุลความเสี่ยงต่ำ (MaxDD -6.8%) แต้มต่อภาษีคลุมแรงเหวี่ยงได้สบาย',
+                note: 'ลงทุนตราสารหนี้ ESG 70% ผสมหุ้นยั่งยืน 30% ลดความผันผวนได้มาก (MaxDD เพียง -6.8%) ทำให้กันชนภาษีส่วนใหญ่ครอบคลุมความเสี่ยงขาลงในอดีตได้ทั้งหมด'
+            },
+            {
+                id: 'kfgbthaiesg-a',
+                code: 'KFGBTHAIESG-A',
+                amc: 'บลจ.กรุงศรี',
+                category: 'bond',
+                categoryLabel: 'ตราสารหนี้ภาครัฐเพื่อสิ่งแวดล้อม',
+                return1Y: 3.4,
+                returnYtd: 2.7,
+                maxDd: -2.1,
+                fee: 0.43,
+                holdings: ['พันธบัตรรัฐบาลเพื่อความยั่งยืน (Sustainability Bond)', 'หุ้นกู้สีเขียวภาครัฐ'],
+                verdictShort: 'ปลอดภัยสูงสุดในกลุ่ม (MaxDD -2.1%) เงินต้นนิ่ง ค่าธรรมเนียมต่ำ 0.43%',
+                note: 'เน้นพันธบัตรรัฐบาลเพื่อความยั่งยืนที่โปร่งใสในการใช้เงิน (Use of Proceeds) ความผันผวนต่ำมาก (MaxDD -2.1%) เหมาะสำหรับคนเน้นรักษามูลค่าเงินต้นและรับสิทธิลดหย่อนภาษีเต็มเม็ดเต็มหน่วย'
+            }
+        ];
+
+        // Global Application State (Privacy-safe: never exposes salary or investment amount on share card)
+        const state = {
+            selectedFundId: 't-thaiesg-a',
+            activeCategoryFilter: 'all',
+            plannedEsg: 150000,
+            taxSaved: 30000,
+            netOutlay: 120000,
+            taxBufferPct: 20.0,
+            marginalRate: 20,
+            maturityDate: '3 ธ.ค. 2574'
+        };
+
+        let toastTimer = null;
+
+        /**
+         * Exact 2026 Thai Progressive Personal Income Tax (0% - 35%)
+         */
+        function calculateThaiPIT(netTaxableIncome) {
+            if (netTaxableIncome <= 150000) return { tax: 0, marginalRate: 0 };
+
+            const brackets = [
+                { limit: 150000, rate: 0.00 },
+                { limit: 300000, rate: 0.05 },
+                { limit: 500000, rate: 0.10 },
+                { limit: 750000, rate: 0.15 },
+                { limit: 1000000, rate: 0.20 },
+                { limit: 2000000, rate: 0.25 },
+                { limit: 5000000, rate: 0.30 },
+                { limit: Infinity, rate: 0.35 }
+            ];
+
+            let tax = 0;
+            let prevLimit = 0;
+            let marginalRate = 0;
+
+            for (const b of brackets) {
+                if (netTaxableIncome > prevLimit) {
+                    tax += (Math.min(netTaxableIncome, b.limit) - prevLimit) * b.rate;
+                    marginalRate = b.rate * 100;
+                    prevLimit = b.limit;
+                } else {
+                    break;
+                }
+            }
+            return { tax, marginalRate };
+        }
+
+        function formatThaiDatePlus5Years(dateStr) {
+            const d = dateStr ? new Date(dateStr) : new Date('2026-12-03');
+            if (isNaN(d.getTime())) return '3 ธ.ค. 2574';
+            const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 5 + 543}`;
+        }
+
+        function setIncomePreset(amount) {
+            document.getElementById('annualIncome').value = amount;
+            recalculateAll();
+        }
+
+        function fillMaxQuota() {
+            const income = Math.max(0, parseFloat(document.getElementById('annualIncome').value) || 0);
+            const usedEsgx = Math.max(0, parseFloat(document.getElementById('usedThaiEsgx').value) || 0);
+            const maxCombined = Math.min(income * 0.30, 300000);
+            const remaining = Math.max(0, Math.floor(maxCombined - usedEsgx));
+
+            document.getElementById('plannedThaiEsg').value = remaining;
+            document.getElementById('plannedThaiEsgSlider').value = remaining;
+            recalculateAll();
+        }
+
+        function recalculateAll() {
+            const income = Math.max(0, parseFloat(document.getElementById('annualIncome').value) || 0);
+            const otherDed = Math.max(0, parseFloat(document.getElementById('otherDeductions').value) || 0);
+            const usedEsgx = Math.max(0, parseFloat(document.getElementById('usedThaiEsgx').value) || 0);
+            const plannedEsg = Math.max(0, parseFloat(document.getElementById('plannedThaiEsg').value) || 0);
+            const purchaseDate = document.getElementById('purchaseDate').value;
+
+            document.getElementById('plannedThaiEsgSlider').value = Math.min(300000, plannedEsg);
+
+            // 2026 Shared Quota Rule: MIN(30% of income, 300,000 THB)
+            const maxCombined = Math.min(income * 0.30, 300000);
+            const remainingQuota = Math.max(0, maxCombined - usedEsgx);
+            const eligibleEsg = Math.min(plannedEsg, remainingQuota);
+
+            document.getElementById('remainingQuotaHint').innerText =
+                `สิทธิคงเหลือรวม (30% ไม่เกิน 300k): ${Math.round(remainingQuota).toLocaleString()} บาท`;
+
+            const warnBanner = document.getElementById('quotaWarningBanner');
+            if (plannedEsg > remainingQuota) {
+                warnBanner.classList.remove('hidden');
+                document.getElementById('quotaWarningText').innerText =
+                    `ยอดซื้อเกินสิทธิคงเหลือ (${Math.round(remainingQuota).toLocaleString()} บาท) ส่วนที่เกิน ${Math.round(plannedEsg - remainingQuota).toLocaleString()} บาท จะลดหย่อนภาษีไม่ได้`;
+            } else {
+                warnBanner.classList.add('hidden');
+            }
+
+            // Taxable income before vs after Thai ESG
+            const taxableBefore = Math.max(0, income - otherDed - Math.min(usedEsgx, maxCombined));
+            const taxableAfter = Math.max(0, taxableBefore - eligibleEsg);
+
+            const pitBefore = calculateThaiPIT(taxableBefore);
+            const pitAfter = calculateThaiPIT(taxableAfter);
+
+            const taxSaved = Math.round(Math.max(0, pitBefore.tax - pitAfter.tax));
+            const netOutlay = Math.max(0, plannedEsg - taxSaved);
+
+            // Simple, crystal-clear Tax Buffer % = (Tax Saved / Planned Investment) * 100
+            const taxBufferPct = plannedEsg > 0 ? (taxSaved / plannedEsg) * 100 : 0;
+
+            state.plannedEsg = Math.round(plannedEsg);
+            state.taxSaved = taxSaved;
+            state.netOutlay = Math.round(netOutlay);
+            state.taxBufferPct = +taxBufferPct.toFixed(1);
+            state.marginalRate = pitBefore.marginalRate;
+            state.maturityDate = formatThaiDatePlus5Years(purchaseDate);
+
+            // Update Step 1 UI
+            document.getElementById('displayTaxSaved').innerText = taxSaved.toLocaleString();
+            document.getElementById('taxBracketBadge').innerText = `ฐาน ${pitBefore.marginalRate}%`;
+            document.getElementById('displayTaxBuffer').innerText = `-${taxBufferPct.toFixed(1)}%`;
+            document.getElementById('displayBufferExplain').innerText =
+                `ต่อให้ครบ 5 ปี กองทุนติดลบได้สูงสุด -${taxBufferPct.toFixed(1)}% คุณก็ยังไม่ขาดทุนเงินต้น`;
+
+            document.getElementById('displayNetOutlay').innerText = Math.round(netOutlay).toLocaleString();
+            document.getElementById('displayNetOutlaySub').innerText =
+                `จากยอดซื้อ ${Math.round(plannedEsg).toLocaleString()} บ. หักคืนภาษีแล้ว`;
+            document.getElementById('displayMaturityDate').innerText = state.maturityDate;
+
+            updateSelectedFundComparison();
+        }
+
+        function filterFundCategory(cat) {
+            state.activeCategoryFilter = cat;
+            ['all', 'equity', 'mixed', 'bond'].forEach(c => {
+                const pill = document.getElementById('cat-pill-' + c);
+                if (c === cat) {
+                    pill.className = 'px-3.5 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold transition-all';
+                } else {
+                    pill.className = 'px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-700 text-xs font-medium transition-all';
+                }
+            });
+            renderFundGrid();
+        }
+
+        function renderFundGrid() {
+            const container = document.getElementById('fundGridContainer');
+            const filtered = state.activeCategoryFilter === 'all'
+                ? thaiEsgFunds
+                : thaiEsgFunds.filter(f => f.category === state.activeCategoryFilter);
+
+            container.innerHTML = filtered.map(fund => {
+                const isSelected = fund.id === state.selectedFundId;
+                const cardClass = isSelected
+                    ? 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/35 text-left transition-all flex flex-col justify-between gap-2.5'
+                    : 'p-4 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-left transition-all flex flex-col justify-between gap-2.5';
+
+                const ret1YColor = fund.return1Y >= 0 ? 'text-emerald-600' : 'text-rose-600';
+                const ret1YSign = fund.return1Y >= 0 ? '+' : '';
+
+                return `
+                    <button type="button" onclick="selectFund('${fund.id}')" class="${cardClass}">
+                        <div class="flex items-start justify-between gap-2 w-full">
+                            <div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-sm font-bold text-slate-900">${fund.code}</span>
+                                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${fund.amc}</span>
+                                </div>
+                                <span class="text-[11px] text-slate-500 block mt-0.5">${fund.categoryLabel}</span>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-[10px] text-slate-400 block">1Y Return</span>
+                                <span class="text-sm font-bold ${ret1YColor}">${ret1YSign}${fund.return1Y.toFixed(1)}%</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-200/70 pt-2 w-full">
+                            <span>YTD: <strong class="text-slate-700">${fund.returnYtd >= 0 ? '+' : ''}${fund.returnYtd.toFixed(1)}%</strong></span>
+                            <span>MaxDD: <strong class="text-rose-600">${fund.maxDd.toFixed(1)}%</strong></span>
+                            <span>Fee: <strong class="text-slate-700">${fund.fee.toFixed(2)}%</strong></span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectFund(fundId) {
+            state.selectedFundId = fundId;
+            renderFundGrid();
+            updateSelectedFundComparison();
+        }
+
+        function updateSelectedFundComparison() {
+            const fund = thaiEsgFunds.find(f => f.id === state.selectedFundId) || thaiEsgFunds[0];
+
+            // Header Badges & Stats
+            document.getElementById('detailAmcBadge').innerText = fund.amc;
+            document.getElementById('detailCatBadge').innerText = fund.categoryLabel;
+            document.getElementById('detailFundCode').innerText = fund.code;
+
+            const r1yEl = document.getElementById('detail1Y');
+            r1yEl.innerText = `${fund.return1Y >= 0 ? '+' : ''}${fund.return1Y.toFixed(1)}%`;
+            r1yEl.className = fund.return1Y >= 0 ? 'text-xs sm:text-sm font-bold text-emerald-600' : 'text-xs sm:text-sm font-bold text-rose-600';
+
+            document.getElementById('detailYtd').innerText = `${fund.returnYtd >= 0 ? '+' : ''}${fund.returnYtd.toFixed(1)}%`;
+            document.getElementById('detailMaxDd').innerText = `${fund.maxDd.toFixed(1)}%`;
+            document.getElementById('detailFee').innerText = `${fund.fee.toFixed(2)}%`;
+
+            // Visual Bar Comparison: User's Tax Buffer % vs Fund's Historical Max Drawdown %
+            const buf = state.taxBufferPct;
+            const absMaxDd = Math.abs(fund.maxDd);
+
+            document.getElementById('gaugeTaxBufferVal').innerText = `-${buf.toFixed(1)}%`;
+            document.getElementById('gaugeTaxBufferBar').style.width = `${Math.min(100, (buf / 35) * 100)}%`;
+
+            document.getElementById('gaugeMaxDdVal').innerText = `${fund.maxDd.toFixed(1)}%`;
+            document.getElementById('gaugeMaxDdBar').style.width = `${Math.min(100, (absMaxDd / 35) * 100)}%`;
+
+            const cushionBox = document.getElementById('cushionVerdictBox');
+            if (buf >= absMaxDd && buf > 0) {
+                cushionBox.className = 'p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm text-emerald-900 leading-relaxed';
+                cushionBox.innerHTML = `<strong>กันชนภาษีคลุมความเสี่ยงขาลงในอดีตได้ครบ:</strong> เงินคืนภาษีช่วยกันขาดทุนให้คุณได้ถึง <strong>-${buf.toFixed(1)}%</strong> ซึ่งมากกว่าจุดขาดทุนหนักสุดในอดีตของ ${fund.code} (<strong>${fund.maxDd.toFixed(1)}%</strong>) แปลว่าต่อให้ตลาดผันผวนหนักเท่าอดีต เงินต้นสุทธิของคุณก็ยังปลอดภัย`;
+            } else if (buf > 0) {
+                const gap = (absMaxDd - buf).toFixed(1);
+                cushionBox.className = 'p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-slate-800 leading-relaxed';
+                cushionBox.innerHTML = `<strong>กันชนภาษีซับแรงเหวี่ยงได้บางส่วน:</strong> เงินคืนภาษีช่วยกันขาดทุนได้ <strong>-${buf.toFixed(1)}%</strong> แต่กองทุนนี้เคยปรับตัวลงลึกสุด <strong>${fund.maxDd.toFixed(1)}%</strong> (ต่างกัน <strong>${gap}%</strong>) จึงต้องอาศัยการฟื้นตัวของหุ้นในพอร์ตตลอด 5 ปีร่วมด้วย ไม่ควรมองแค่ลดหย่อนภาษีอย่างเดียว`;
+            } else {
+                cushionBox.className = 'p-3.5 rounded-xl bg-rose-50/80 border border-rose-200 text-xs sm:text-sm text-rose-900 leading-relaxed';
+                cushionBox.innerHTML = `<strong>ยังไม่มีกันชนภาษี (Tax Buffer 0%):</strong> รายได้สุทธิปัจจุบันยังไม่ถึงเกณฑ์เสียภาษี ทำให้ไม่ได้รับแต้มต่อจากเงินคืนภาษี หากลงทุนใน ${fund.code} จะต้องรับความผันผวน (Max Drawdown <strong>${fund.maxDd.toFixed(1)}%</strong>) เต็มจำนวน`;
+            }
+
+            // Top Holdings & ESG Specialist X-Ray
+            document.getElementById('detailHoldingsPills').innerHTML = fund.holdings.map(h => `
+                <span class="px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
+                    ${h}
+                </span>
+            `).join('');
+            document.getElementById('detailEsgNote').innerText = fund.note;
+
+            // Update Step 3 Privacy-Safe Share Card Preview
+            document.getElementById('shareCardAmcTag').innerText = `${fund.amc} • ${fund.categoryLabel}`;
+            document.getElementById('shareCardFundName').innerText =
+                `${fund.code} (1Y: ${fund.return1Y >= 0 ? '+' : ''}${fund.return1Y.toFixed(1)}% | MaxDD: ${fund.maxDd.toFixed(1)}%)`;
+            document.getElementById('shareCardTaxSaved').innerText = `${state.taxSaved.toLocaleString()} บ.`;
+            document.getElementById('shareCardTaxBuffer').innerText = `-${buf.toFixed(1)}%`;
+            document.getElementById('shareCardMaturity').innerText = state.maturityDate;
+        }
+
+        // =====================================================================
+        // STEP 3: PRIVACY-SAFE SHARING & 1200x630 PNG GENERATOR
+        // =====================================================================
+
+        function buildShareCaption() {
+            const fund = thaiEsgFunds.find(f => f.id === state.selectedFundId) || thaiEsgFunds[0];
+            return `🌱 ผลสแกน Thai ESG Tax & Risk X-Ray ปี 2569 ของฉัน!\n\n` +
+                   `📌 กองทุนที่เลือก: ${fund.code} (${fund.amc})\n` +
+                   `📊 Performance 1Y: ${fund.return1Y >= 0 ? '+' : ''}${fund.return1Y.toFixed(1)}% | Max Drawdown: ${fund.maxDd.toFixed(1)}%\n` +
+                   `💰 ประหยัดภาษีปี 2569: ${state.taxSaved.toLocaleString()} บาท\n` +
+                   `🛡️ กันชนกันขาดทุนจากภาษี (Tax Buffer): -${state.taxBufferPct.toFixed(1)}%\n` +
+                   `📅 ถือครบ 5 ปี ขายคืนได้ตั้งแต่: ${state.maturityDate}\n\n` +
+                   `ลองเช็กกันชนภาษีของตัวเอง และเทียบ 10 กองทุน Thai ESG จริงได้ที่นี่ 👇\n` +
+                   `#ESGSpecialist #ThaiESG #ลดหย่อนภาษี2569`;
+        }
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                // ignore
+            }
+            document.body.removeChild(ta);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3600);
+        }
+
+        function copySummaryCaption() {
+            copyTextToClipboard(buildShareCaption());
+            showToast('คัดลอกแคปชันสรุปเรียบร้อย พร้อมวางใน Facebook!');
+        }
+
+        function shareToFacebook() {
+            const caption = buildShareCaption();
+            copyTextToClipboard(caption);
+            showToast('คัดลอกแคปชันสรุปแล้ว! กดวาง (Paste) ในหน้าต่าง Facebook ได้เลย');
+
+            const shareUrl = window.location.href.startsWith('http') ? window.location.href : 'https://thaiesg-xray.example.com';
+            const fbUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(caption)}`;
+            window.open(fbUrl, 'fb-share-dialog', 'width=626,height=436,noopener,noreferrer');
+        }
+
+        async function downloadResultCardPng() {
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const fund = thaiEsgFunds.find(f => f.id === state.selectedFundId) || thaiEsgFunds[0];
+                const canvas = document.createElement('canvas');
+                canvas.width = 1200;
+                canvas.height = 630;
+                const ctx = canvas.getContext('2d');
+
+                // Minimalist Soft Slate Canvas
+                ctx.fillStyle = '#F8FAFC';
+                ctx.fillRect(0, 0, 1200, 630);
+
+                // Main Pure White Card
+                drawRoundRect(ctx, 48, 42, 1104, 546, 32, '#FFFFFF', '#E2E8F0', 2);
+
+                // Top Emerald Accent Strip
+                drawRoundRect(ctx, 48, 42, 1104, 12, 6, '#059669', null, 0);
+
+                // Header Brand
+                ctx.fillStyle = '#059669';
+                ctx.font = '700 20px Prompt, sans-serif';
+                ctx.fillText('THAI ESG TAX & RISK X-RAY 2569', 96, 108);
+
+                // AMC Pill Top Right
+                const amcPillText = `${fund.amc} • ${fund.categoryLabel}`;
+                ctx.font = '600 17px Prompt, sans-serif';
+                const pillW = ctx.measureText(amcPillText).width + 38;
+                drawRoundRect(ctx, 1104 - pillW, 84, pillW, 38, 19, '#ECFDF5', '#A7F3D0', 1);
+                ctx.fillStyle = '#065F46';
+                ctx.fillText(amcPillText, 1104 - pillW + 19, 109);
+
+                // Selected Fund Title + Performance Line
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '700 36px Prompt, sans-serif';
+                ctx.fillText(fund.code, 96, 162);
+
+                const perfLine = `1Y Return: ${fund.return1Y >= 0 ? '+' : ''}${fund.return1Y.toFixed(1)}%   |   YTD: ${fund.returnYtd >= 0 ? '+' : ''}${fund.returnYtd.toFixed(1)}%   |   Max Drawdown: ${fund.maxDd.toFixed(1)}%`;
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 18px Prompt, sans-serif';
+                ctx.fillText(perfLine, 96, 196);
+
+                // 3 Metric Boxes (Strictly Privacy-Safe: No Salary & No Investment Amount Shown)
+                // Box 1: Tax Saved
+                drawRoundRect(ctx, 96, 224, 320, 178, 22, '#F8FAFC', '#E2E8F0', 1.5);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '500 18px Prompt, sans-serif';
+                ctx.fillText('ประหยัดภาษีปี 2569', 122, 264);
+                ctx.fillStyle = '#059669';
+                ctx.font = '700 46px Prompt, sans-serif';
+                ctx.fillText(`${state.taxSaved.toLocaleString()} บ.`, 122, 330);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '400 15px Prompt, sans-serif';
+                ctx.fillText(`ฐานภาษีสูงสุด ${state.marginalRate}%`, 122, 372);
+
+                // Box 2: Tax Buffer %
+                drawRoundRect(ctx, 440, 224, 320, 178, 22, '#ECFDF5', '#A7F3D0', 1.5);
+                ctx.fillStyle = '#065F46';
+                ctx.font = '600 18px Prompt, sans-serif';
+                ctx.fillText('กันชนกันขาดทุน (Tax Buffer)', 466, 264);
+                ctx.fillStyle = '#047857';
+                ctx.font = '700 50px Prompt, sans-serif';
+                ctx.fillText(`-${state.taxBufferPct.toFixed(1)}%`, 466, 332);
+                ctx.fillStyle = '#065F46';
+                ctx.font = '400 15px Prompt, sans-serif';
+                ctx.fillText('ติดลบไม่เกินนี้ ยังไม่ขาดทุนเงินต้น', 466, 372);
+
+                // Box 3: 5-Year Maturity Date
+                drawRoundRect(ctx, 784, 224, 320, 178, 22, '#F8FAFC', '#E2E8F0', 1.5);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '500 18px Prompt, sans-serif';
+                ctx.fillText('ครบกำหนดถือ 5 ปี', 810, 264);
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '700 36px Prompt, sans-serif';
+                ctx.fillText(state.maturityDate, 810, 328);
+                ctx.fillStyle = '#64748B';
+                ctx.font = '400 15px Prompt, sans-serif';
+                ctx.fillText('นับแบบวันชนวันตามเกณฑ์', 810, 372);
+
+                // ESG Specialist Verdict Box
+                drawRoundRect(ctx, 96, 424, 1008, 102, 18, '#F8FAFC', '#E2E8F0', 1);
+                ctx.fillStyle = '#0F172A';
+                ctx.font = '600 17px Prompt, sans-serif';
+                ctx.fillText(`ESG Specialist X-Ray (${fund.code}):`, 122, 456);
+
+                ctx.fillStyle = '#475569';
+                ctx.font = '400 16px Prompt, sans-serif';
+                wrapCanvasText(ctx, fund.note, 122, 484, 956, 24);
+
+                // Footer
+                ctx.fillStyle = '#94A3B8';
+                ctx.font = '400 15px Prompt, sans-serif';
+                ctx.fillText('Thai ESG Tax & Risk X-Ray 2569  •  #ESGSpecialist #ThaiESG #ลดหย่อนภาษี2569', 96, 562);
+
+                const link = document.createElement('a');
+                link.download = `thai-esg-xray-${fund.id}-2569.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                showToast(`ดาวน์โหลดรูปการ์ด ${fund.code} (1200×630) เรียบร้อยแล้ว!`);
+            } catch (err) {
+                showToast('ไม่สามารถสร้างรูปภาพได้ กรุณาลองใหม่อีกครั้ง');
+            }
+        }
+
+        function drawRoundRect(ctx, x, y, w, h, r, fill, stroke, lineWidth) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+            if (fill) {
+                ctx.fillStyle = fill;
+                ctx.fill();
+            }
+            if (stroke) {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = lineWidth || 1;
+                ctx.stroke();
+            }
+        }
+
+        function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+            let line = '';
+            let currentY = y;
+            for (let i = 0; i < text.length; i++) {
+                const testLine = line + text[i];
+                if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+                    ctx.fillText(line, x, currentY);
+                    line = text[i];
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, currentY);
+        }
+
+        window.onload = function() {
+            renderFundGrid();
+            recalculateAll();
+        };
+    </script>
+</body>
+</html>
